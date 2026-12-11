@@ -1,0 +1,5 @@
+.venv/
+.env
+dbt/logs/
+dbt/.user.yml
+dbt/target/
