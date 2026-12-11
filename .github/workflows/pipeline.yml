@@ -32,6 +32,7 @@ jobs:
             - name: Run bronze and silver
               run: databricks jobs run-now ${{ secrets.DATABRICKS_JOB_ID }}
             - name: Freshness, models and tests
+              working-directory: dbt
               run: |
                 dbt source freshness --profiles-dir .
                 dbt build --profiles-dir .
