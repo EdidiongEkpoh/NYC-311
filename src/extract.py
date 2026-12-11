@@ -36,7 +36,7 @@ START_DATE = os.getenv("START_DATE", "2024-01-01")
 
 def last_loaded_cursor():
     """Returns the newest 'updated_at' value that's already in silver, or None if silver does not exist yet."""
-    with sql.connect(server_hostname=os.environ["DATABRICKS_SEVER_HOSTNAME"],
+    with sql.connect(server_hostname=os.environ["DATABRICKS_SERVER_HOSTNAME"],
                      http_path=os.environ["DATABRICKS_HTTP_PATH"],
                      access_token=os.environ["DATABRICKS_TOKEN"]) as conn:
         with conn.cursor() as cur:
