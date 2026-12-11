@@ -1,0 +1,12 @@
+name: nyc311
+version: 1.0.0
+config-version: 2
+profile: nyc311
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  nyc311:
+    staging: {+materialized: view}
+    intermediate: {+materialized: view}
+    marts: {+materialized: table}
+    ml: {+materialized: table}

@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: int_service_requests
+    description: Staging model + response time and time-based derived field enhancements.
+    columns:
+      - name: is_response_valid
+        description: Marks True if response is not erroneously associated with an empty closed date nor a closed date that is before the request date.
+      - name: day_of_week
+        description: Weekday name that the request was created on.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+      - name: time_of_day
+        description: Time of day that the request was created on.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Morning', 'Afternoon', 'Evening', 'Night']
+      - name: is_weekend
+        description: True when the request was created on a Saturday or Sunday.

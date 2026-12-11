@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: nyc311_lake
+    database: workspace
+    schema: nyc311_lake
+    loaded_at_field: ingested_at
+    freshness:
+      warn_after: {count: 12, period: day}
+      error_after: {count: 36, period: day}
+    tables:
+      - name: silver_service_requests
+        description: Latest state of each 311 service request, maintained by Lakeflow AUTO CDC.
+        

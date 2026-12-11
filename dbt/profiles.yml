@@ -1,0 +1,11 @@
+nyc311:
+  target: prod
+  outputs: 
+    prod:
+      type: databricks
+      catalog: workspace
+      schema: nyc311_analytics
+      host: "{{ env_var('DATABRICKS_SERVER_HOSTNAME') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4

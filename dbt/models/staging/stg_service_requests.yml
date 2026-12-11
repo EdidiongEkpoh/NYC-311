@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: stg_service_requests
+    description: Standardized NYC 311 requests (one row per request).
+    columns:
+      - name: unique_key
+        data_tests: [unique, not_null]
+      - name: created_at
+        data_tests: [not_null]
+      - name: borough
+        description: Boroughs that the request was submitted in. NULL for 'Unspecified' boroughs from source.
+        data_tests: 
+          - accepted_values:
+              arguments:
+                  values: [BRONX, BROOKLYN, MANHATTAN, QUEENS, STATEN ISLAND]
+              config: {severity: warn}
+      
