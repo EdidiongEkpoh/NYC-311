@@ -12,8 +12,6 @@ env:
     DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
     DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     START_DATE: ${{ vars.START_DATE || '2025-01-01' }}
-    GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
-    GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
 
 jobs: 
     refresh:
@@ -36,5 +34,3 @@ jobs:
               run: |
                 dbt source freshness --profiles-dir .
                 dbt build --profiles-dir .
-            - name: Publish marts for Tableau Public
-              run: python src/publish_sheets.py
