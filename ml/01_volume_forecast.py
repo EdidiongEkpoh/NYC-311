@@ -74,7 +74,7 @@ with mlflow.start_run(run_name="lgbm_direct_h28"):
             mlflow.lightgbm.log_model(model, artifact_path="model")
 
 out = pd.concat([test.assign(kind="backtest", p10=np.nan, p90=np.nan),
-                 fut.assign(kind="forecast")])[["ds", "complaint_type", "requests", "p50", "p10", "p90", "kind"]]
+                 fut.assign(kind="forecast")])[["ds", "complaint_type", "requests", "p50", "p10", "p90", "kind", "lag_364"]]
 
 # COMMAND ----------
 for name, frame in [('volume_decomposition', decomp), ("volume_forecast", out)]:
