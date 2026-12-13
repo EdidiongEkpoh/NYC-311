@@ -91,7 +91,19 @@ scored = open_now[["unique_key", "created_at", "borough", "complaint_type", "age
 for c in ["borough", "complaint_type", "agency"]:
     scored[c] = scored[c].astype(str)
 
+# Aggregated Backlog
+edges = [0, 24, 72, 168, 336, 672, np.inf]
+bands = ["<1 day", "1-3 days", "3-7 days", "1-2 weeks", "2-4 weeks", "4+ weeks"]
+scored["age_band"] = pd.cut(scored.duration_hours, edges, labels=bands, right=False).astype(str)
+scored["age_band_order"] = pd.cut(scored.duration_hours, edges, labels=False, right=False)
+scored["hours_past_due"] = (scored.duration_hours - scored.predicted_hours).clip(lower=0)
+backlog = (scored.gruopby(["borough", "agency", "complaint_type", "age_band", "age_band_order"])
+            .agg(open_requests=("unique_key", "size"), overdue_requests=("is_overdue", "sum"),
+                total_hours_past_due=("hours_past_due", "sum"))
+            .reset_index())
+backlog["snapshot_at"] = pd.Timestamp.now(tz="UTC").tz_localize(None)
 # COMMAND ----------
-for name, frame in [("borough_effects", effects), ("open_request_predictions", scored)]:
+for name, frame in [("borough_effects", effects), ("open_request_predictions", scored),
+                    ("open_backlog_summary", backlog)]:
     (spark.createDataFrame(frame).write.mode("overwrite")
      .option("overwriteSchema", "true").saveAsTable(f"workspace.nyc311_ml.{name}"))
