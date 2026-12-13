@@ -18,7 +18,7 @@ load_dotenv()
 OUT = Path(__file__).resolve().parent.parent / "exports"
 MARTS = ["mart_borough_adjusted", "mart_borough_complaint", "mart_community_board", "mart_monthly_volume",
          "mart_weekday_hour"]
-ML = ["volume_forecast", "volume_decomposition", "borough_effects"]
+ML = ["volume_forecast", "volume_decomposition", "borough_effects", "open_backlog_summary"]
 TABLES = [("nyc311_analytics", t) for t in MARTS] + [("nyc311_ml", t) for t in ML]
 BATCH = 10000
 
