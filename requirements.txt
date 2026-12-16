@@ -3,3 +3,4 @@ databricks-sdk>=0.40
 databricks-sql-connector>=3.4
 dbt-databricks>=1.9
 python-dotenv>=1.0
+pillow>=13.0
