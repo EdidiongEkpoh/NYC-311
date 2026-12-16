@@ -1,7 +1,8 @@
 name: nyc311-pipeline
 on:
     schedule:
-        - cron: "1 9 * * *"
+        - cron: "0 0 * * *"
+        timezone: "America/New_York"
     workflow_dispatch: {}
 concurrency: {group: nyc311-pipeline, cancel-in-progress: false}
 
@@ -34,3 +35,5 @@ jobs:
               run: |
                 dbt source freshness --profiles-dir .
                 dbt build --profiles-dir .
+            - name: Retrain models and score open requests
+              run: databricks jobs run-now ${{ secrets.DATABRICKS_ML_JOB_ID }}
