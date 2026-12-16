@@ -2,16 +2,16 @@
 
 Hello, this is a project that features a cloud pipeline that ingests over 10 million NYC 311 service requests
 from its public API, stores and transforms the data in a Databricks lakehouse, incrementally updates it daily, and makes machine learning models
-to predict request volume over the next 28 days and how long a request should take to resolve.
+to predict the request volume in the next 28 days and how long a request should take to be resolved.
 This all sets up a dashboard that helps the city better understand just how (and when) busy the city is, how fast
-its services respond to requests (if at all), and what factors influence these behaviors.
+their services responds to requested services (if at all), and what factors influence these behaviors.
 
-**[Tableau Dashboard](https://public.tableau.com/app/profile/edidiong.ekpoh8227/viz/NYC311Dashboard_17974512109970/Backlog?publish=yes)** | **[Run it Yourself](#run-it-yourself)**
+**[Tableau Dashboard](https://public.tableau.com/app/profile/edidiong.ekpoh8227/viz/NYC311Dashboard_17974512109970/Backlog?publish=yes)**
 
 ![NYC 311, Overview Tab](docs/img/overview.png)
 
 [Overview](#overview) | [Pipeline](#pipeline) | [Data Modeling](#data-modeling) | [Machine Learning](#machine-learning) | [Dashboard](#dashboard)
-| [Summary](#summary)
+| [Results](#results) | **[Run it Yourself](#run-it-yourself)**
 
 
 ---
@@ -19,10 +19,10 @@ its services respond to requests (if at all), and what factors influence these b
 
 ## Overview
 
-New Yorkers file millions of 311 requests each year in hopes of seeing repairs of subtle to mostly not-so-subtle inconveniences such as
-plumbing issues, loud residential noises, and heat outages during the winter. This data is publicly available as a part of NYC Open Data's
-Socrata API, and the goal of this project is to turn the raw jumble of JSON data from the API into a digestible state-of-affairs dashboard
-that illustrates the past, current, and predicted issues that have arisen and will arise in The Big Apple.
+New Yorkers file millions of 311 requests year in hopes of seeing repairs of subtle to mostly not-so-subtle inconveniences such as
+plumbing issues, loud residential noises, and heat outages during the winter. This data is publically available as a part of NYC Open Data's
+Socrata API, and the goal of this project is to turn the raw jumble of JSON data from the API into a digestible, state of affairs dashboard
+that illustrates the past, current, and predicted issues that have and will arise in The Big Apple.
 
 
 **Stack:** Socrata API · GitHub Actions · Databricks Free Edition (Unity Catalog, Lakeflow, SQL warehouse) · dbt · LightGBM · XGBoost · MLflow · Tableau Public · Power BI (soon)
@@ -41,8 +41,8 @@ flowchart LR
 ```
 
 - **Extract** - A GitHub Actions workflow runs every day, once a day at midnight EST. `src/extract.py` requests only the records whose `:updated_at` is 
-newer than the latest one already stored. History is loaded with a resumable month-by-month backfill.
-- **Storage** - Files land in a Unity Catalog Volume. A Lakeflow declarative pipeline reads them into a **bronze** table (stores every version of every record) and
+newwer than the latest one already stored. History is loaded with a resumable month-by-month backfill.
+- **Storage** - Files land in a Unity Catalog Volume. A Lakeflow declarative pipeline reads them into a **bronze** table (stoers every version of every record) and
 a **silver** table that keeps exactly one current row per request.
 - **Orchestration** - One GitHub Actions workflow extracts all new and updated requests, updates the bronze and silver tables, then builds and tests the mdbt layers, with the
 marts being the tables that are reserved for BI use.
@@ -57,25 +57,25 @@ dbt builds three layers on top of the silver table:
 | Intermediate | Views | Response times, borough and district fields, calendar features |
 | Marts and ML features | Tables | Five dashboard tables, plus daily volumes and model features |
 
-Every layer features its own unique keys, accepted values, freshness checks, and tests that ensure that no requests somehow
-close before they're created, a past [documented](https://council.nyc.gov/data/311-agency/) deficiency of the NYC service request data.
+Every layer features its own unique keys, accepted values, freshness checks, and tests that ensures that no requests somehow
+closes before it's been created, a past [documented](https://council.nyc.gov/data/311-agency/) deficiency of the NYC service request data.
 
 ## Machine Learning
 
-**Request Volume Forecast**: A LightGBM model that predicts daily requests 28 days ahead. It factors in all boroughs in NYC and the 15 most common complaint types, and 
+**Request Volume Forecast**: A LightGBM model that predicts daily requests 28 days ahead. It's factors in all boroughs in NYC and the 15 most common complaint types,
 includes a 10th to 90th percentile band. Before forecasting, an MSTL decomposition splits each day's count into a long-run trend, weekly pattern, yearly pattern, and
-the leftover noise. The backtest in the dashboard (as of December 16th, 2026) shows an error of 12.7%, compared to a 15% error at the same time last year.
+the leftover noise. The backtest in the dashboard (as of December 16th, 2026) shows an error of 12.7%, compared to a 15% error the same time last year.
 
 **Response Time Model**: An XGBoost accelerated failure time model that predicts how long a request should take to close, given the type
-of complaint, agency it's filed with, location, and timing. Its SHAP values give each borough's response time multiplier with an equal
-combination of complaint types. Every open request gets an expected close time; requests that are not fulfilled in time are flagged as late.
+of complaint, agency it's filed towards, location, and timing. It's SHAP values give each borough's response time multiplier with an equal
+combination of complaint types. Every open request gets an expected close time, requests that are not fulfilled in time are flagged as late.
 
 
 ## Dashboard
 
 ![Dashboard Tabs](docs/img/tabs.png)
 
-The NYC 311 dashboard has four tabs, each focused on a different area of service requests.
+The NYC 311 dashboard has four tabs, each focused on one area pertaining to service requests.
 
 | Tab | Question | Highlights |
 |---|---|---|
@@ -84,20 +84,20 @@ The NYC 311 dashboard has four tabs, each focused on a different area of service
 | **Seasonality** | How much is trend, weekly cycle and yearly cycle? | Decomposition charts, forecast with uncertainty band, model vs. baseline error, largest residuals |
 | **Backlog** | Which open work is past its expected close? | Overdue counts and rate, worst agencies, backlog by request duration, borough rates compared to city rate |
 
-## Summary
+## Results
 
 **Findings** *(from the live data)*
 Here are some findings from the dashboard:
-- Mornings during weekdays are by far the most active, with Mondays and Tuesdays standing out as the busiest in the group. From 9-11 AM on Mondays, there have
-been about 105k-108k total requests submitted dating back to 2024; the peak is 108,476 requests at 10 AM on Mondays, and 107,360 for Tuesdays. The rest of the weekdays
+- Mornings during weekdays are by far the most active, with Mondays and Tuesdays standing out as the busiest from the group. From 9-11 AM on Mondays there has
+been about 105k-108k total requests submitted dating back to 2024, the peak is 108,476 requests at 10 AM on Mondays, and 107,360 for Tuesdays. The rest of the weekdays
 hover closer to 96k-100k during the same timeframe.
 - Manhattan is by far the slowest borough in responding to requests after adjusting for complaint mix, responding 9.8% slower than average.
-- According to my model, nearly 73% of requests are not fulfilled in time. All boroughs hover around this average, with the Bronx having an 80.1% overdue rate
-and Staten Island having about 76%.
+- According to my model, nearly 73% of requests are not fulfilled in time. All boroughs hover around this average, with the Bronx having a 80.1% overdue rate
+and Saten Island having about 76%.
 
 ## Run it yourself
 
-You need a free [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, a [Socrata app token (optional)](https://data.cityofnewyork.us/profile/edit/developer_settings), Python 3.12, and the Databricks CLI.
+You need: a free [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, a [Socrata app token](https://data.cityofnewyork.us/profile/edit/developer_settings), Python 3.12 and the Databricks CLI.
 
 **1. Clone and install**
 ```bash
@@ -149,4 +149,4 @@ dbt/                             staging, intermediate, marts, ML feature models
 ml/                              forecast and survival-model notebooks
 ```
 
-[Back to top](#nyc-311)
+[Back to top](#nyc-311-service-requests-lakehouse-and-dashboard)
