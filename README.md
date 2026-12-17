@@ -2,11 +2,11 @@
 
 Hello, this is a project that features a cloud pipeline that ingests over 10 million NYC 311 service requests
 from its public API, stores and transforms the data in a Databricks lakehouse, incrementally updates it daily, and makes machine learning models
-to predict the request volume in the next 28 days and how long a request should take to be resolved.
+to predict request volume over the next 28 days and how long a request should take to resolve.
 This all sets up a dashboard that helps the city better understand just how (and when) busy the city is, how fast
-their services responds to requested services (if at all), and what factors influence these behaviors.
+their services respond to requested services (if at all), and what factors influence these behaviors.
 
-**[Tableau Dashboard](https://public.tableau.com/app/profile/edidiong.ekpoh8227/viz/NYC311Dashboard_17974512109970/Backlog?publish=yes)**
+**[Tableau Dashboard](https://public.tableau.com/app/profile/edidiong.ekpoh8227/viz/NYC311Dashboard_17974512109970/Overview?publish=yes)**
 
 ![NYC 311, Overview Tab](docs/img/overview.png)
 
