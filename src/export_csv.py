@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path 
 from databricks import sql 
 from dotenv import load_dotenv
+from zoneinfo import ZoneInfo
 
 log = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -55,9 +56,10 @@ def main():
                     log.info(f"{table} has not been created yet, skipping...")
                     continue 
                 log.info(f"{table}: {export(cur, schema, table):,} rows")
-    exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now = datetime.now(timezone.utc)
+    ny = now.astimezone(ZoneInfo("America/New_York"))
     with open(OUT / "_meta.csv", "w", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows([["exported_at_utc"], [exported_at]])
+        csv.writer(f).writerows([["exported_at_utc", "exported_at_ny"], [now.strftime("%Y-%m-%d %H:%M:%S"), ny.strftime("%Y-%m-%d %H:%M:%S")]])
     log.info(f"Done: files in {OUT}")
 
 if __name__ == "__main__":
