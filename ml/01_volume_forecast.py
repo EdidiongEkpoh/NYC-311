@@ -29,7 +29,7 @@ last = df["ds"].max()
 
 # --- Decomposition: Trends vs Weekly vs Yearly Cycle
 total = df[df.complaint_type == 'ALL TYPES'].set_index("ds")["requests"].asfreq("D")
-res = MSTL(total, periods=(7, 365)).fit()
+res = MSTL(total, periods=(7, 365), stl_kwargs={"robust": True}).fit()
 decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
                         "trend": res.trend.values,
                         "weekly": res.seasonal["seasonal_7"].values,
