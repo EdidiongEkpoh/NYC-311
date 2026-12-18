@@ -27,12 +27,6 @@ while tot.iloc[-1] < 0.5 * tot.iloc[-29:-1].median():
 df = df[df.ds <= tot.index[-1]]
 last = df["ds"].max()
 
-
-
-
-
-decomp = pd.Data
-
 # --- Decomposition: Trends vs Weekly vs Yearly Cycle
 total = df[df.complaint_type == 'ALL TYPES'].set_index("ds")["requests"].asfreq("D")
 
