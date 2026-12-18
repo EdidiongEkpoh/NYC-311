@@ -20,7 +20,8 @@ df["ds"] = pd.to_datetime(df["ds"])
 
 # Drop recent days that have not fully arrived in the souce yet
 df = df[df.ds <= df.ds.max() - pd.Timedelta(days=1)]
-tot = df[df.complaint_type == "ALL TYPES"].set_index("ds")["requests"]
+tot = (df[df.complaint_type == "ALL TYPES"]
+       .set_index("ds")["requests"].sort_index())
 while tot.iloc[-1] < 0.5 * tot.iloc[-29:-1].median():
     tot = tot.iloc[:-1]
 df = df[df.ds <= tot.index[-1]]
