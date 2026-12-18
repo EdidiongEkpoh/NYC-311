@@ -43,8 +43,8 @@ yearly -= yearly.mean()
 stl = STL(total - yearly, period=7, seasonal=101, robust=True).fit()
 decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
                         "trend": stl.trend.values,
-                        "weekly": stl.seasonal["seasonal_7"].values,
-                        "yearly": stl.seasonal["seasonal_365"].values,
+                        "weekly": stl.seasonal.values,
+                        "yearly": yearly,
                         "residual": stl.resid.values})
 
 # Features
