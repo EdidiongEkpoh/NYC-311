@@ -45,7 +45,6 @@ X = sm.add_constant(np.column_stack([yrs, yrs ** 2, four, dow]))
 coef = sm.RLM(total.to_numpy(float), X, M=sm.robust.norms.HuberT()).fit().params
 yearly = four @ coef[3:9]
 yearly -= yearly.mean()
-
 stl = STL(total - yearly, period=7, seasonal=101, robust=True).fit()
 decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
                         "trend": stl.trend.values,
