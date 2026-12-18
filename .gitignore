@@ -4,3 +4,4 @@ dbt/logs/
 dbt/.user.yml
 dbt/target/
 exports/
+src/download_export_csv.py
