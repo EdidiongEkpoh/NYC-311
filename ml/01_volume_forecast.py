@@ -17,6 +17,13 @@ mlflow.set_experiment(f"/Users/{me}/nyc311_volume_forecast")
 
 df = spark.table("workspace.nyc311_analytics.ml_daily_volume").toPandas()
 df["ds"] = pd.to_datetime(df["ds"])
+
+# Drop recent days that have not fully arrived in the souce yet
+df = df[df.ds <= df.ds.max() - pd.Timedelta(days=1)]
+tot = df[df.complaint_type == "ALL TYPES"].set_index("ds")["requests"]
+while tot.iloc[-1] < 0.5 * tot.iloc[-29:-1].median():
+    tot = tot.iloc[:-1]
+df = df[df.ds <= tot.index[-1]]
 last = df["ds"].max()
 
 # --- Decomposition: Trends vs Weekly vs Yearly Cycle
@@ -30,7 +37,7 @@ decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
 
 # Features
 future = pd.MultiIndex.from_product(
-    [pd.date_range(last + pd.Timedelta(days=2), periods=H), df.complaint_type.unique()],
+    [pd.date_range(last + pd.Timedelta(days=1), periods=H), df.complaint_type.unique()],
     names=["ds", "complaint_type"]).to_frame(index=False)
 full = pd.concat([df, future], ignore_index=True).sort_values(["complaint_type", "ds"])
 ny_hol = holidays.country_holidays("US", subdiv="NY")
@@ -41,7 +48,7 @@ full["roll_28"] = g.transform(lambda s: s.shift(28).rolling(28).mean())
 full["dow"], full["month"] = full.ds.dt.dayofweek, full.ds.dt.month
 full["doy"] = full.ds.dt.dayofyear
 full["is_holiday"] = full.ds.dt.date.map(lambda d: d in ny_hol).astype(int)
-full["t"] = (full.ds - full.ds.min()).dt.days
+
 full["type_id"] = full.complaint_type.astype('category').cat.codes
 FEATS = ["type_id", "lag_28", "lag_35", "lag_364", "roll_28", "dow", 'month', "doy", "is_holiday"]
 
@@ -67,6 +74,8 @@ with mlflow.start_run(run_name="lgbm_direct_h28"):
     print(scores)
 
     fut = full[full.ds > last].copy()
+    q = ["p10", "p50", "p90"]
+    fut[q] = np.sort(fut[q].to_numpy(), axis=1)
     for name, alpha in [("p50" , None), ("p10", 0.1), ("p90", 0.9)]:
         model = fit(hist, alpha)
         fut[name] = np.clip(model.predict(fut[FEATS]), 0, None)
@@ -79,4 +88,4 @@ out = pd.concat([test.assign(kind="backtest", p10=np.nan, p90=np.nan),
 # COMMAND ----------
 for name, frame in [('volume_decomposition', decomp), ("volume_forecast", out)]:
     (spark.createDataFrame(frame).write.mode("overwrite")
-     .option("overWriteSchema", "true").saveAsTable(f"workspace.nyc311_ml.{name }"))           
+     .option("overwriteSchema", "true").saveAsTable(f"workspace.nyc311_ml.{name }"))           
