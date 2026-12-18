@@ -30,7 +30,7 @@ decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
 
 # Features
 future = pd.MultiIndex.from_product(
-    [pd.date_range(last + pd.Timedelta(days=1), periods=H), df.complaint_type.unique()],
+    [pd.date_range(last + pd.Timedelta(days=2), periods=H), df.complaint_type.unique()],
     names=["ds", "complaint_type"]).to_frame(index=False)
 full = pd.concat([df, future], ignore_index=True).sort_values(["complaint_type", "ds"])
 ny_hol = holidays.country_holidays("US", subdiv="NY")
@@ -43,7 +43,7 @@ full["doy"] = full.ds.dt.dayofyear
 full["is_holiday"] = full.ds.dt.date.map(lambda d: d in ny_hol).astype(int)
 full["t"] = (full.ds - full.ds.min()).dt.days
 full["type_id"] = full.complaint_type.astype('category').cat.codes
-FEATS = ["type_id", "lag_28", "lag_35", "lag_364", "roll_28", "dow", 'month', "doy", "is_holiday", "t"]
+FEATS = ["type_id", "lag_28", "lag_35", "lag_364", "roll_28", "dow", 'month', "doy", "is_holiday"]
 
 hist = full[full.ds <= last].dropna(subset=["lag_364", "roll_28"])
 train, test = hist[hist.ds <= last - pd.Timedelta(days=H)], hist[hist.ds > last - pd.Timedelta(days=H)] 
