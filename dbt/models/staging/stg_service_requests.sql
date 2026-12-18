@@ -5,7 +5,7 @@ SELECT CAST(unique_key AS STRING) AS unique_key
     , TRY_CAST(updated_at AS TIMESTAMP) AS source_updated_at
     , UPPER(TRIM(agency)) AS agency
     , agency_name
-    , complaint_type
+    , UPPER(TRIM(complaint_type)) AS complaint_type
     , descriptor
     , location_type
     , incident_zip
