@@ -1,7 +1,7 @@
 
 
 SELECT community_board
-    , borough
+    , UPPER(TRIM(SUBSTRING(community_board, 4))) AS borough
     , COUNT(*) AS requests
     , PERCENTILE_APPROX(response_minutes, 0.5) FILTER (WHERE is_response_valid) / 60.0 AS median_response_hours
 FROM {{ ref('int_service_requests') }}

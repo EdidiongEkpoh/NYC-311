@@ -9,7 +9,7 @@ import lightgbm as lgb
 import mlflow
 import numpy as np
 import pandas as pd
-from statsmodels.tsa.seasonal import MSTL
+import statsmodels.api as sm
 
 H = 28
 me = spark.sql("SELECT current_user()").first()[0]
@@ -27,14 +27,31 @@ while tot.iloc[-1] < 0.5 * tot.iloc[-29:-1].median():
 df = df[df.ds <= tot.index[-1]]
 last = df["ds"].max()
 
+
+
+
+
+decomp = pd.Data
+
 # --- Decomposition: Trends vs Weekly vs Yearly Cycle
 total = df[df.complaint_type == 'ALL TYPES'].set_index("ds")["requests"].asfreq("D")
-res = MSTL(total, periods=(7, 365), stl_kwargs={"robust": True}).fit()
+
+doy = total.index.dayofyear.values
+yrs = np.arange(len(total)) / 365.25
+four = np.column_stack([f(2 * np.pi * k * doy / 365.25)
+                        for k in (1, 2, 3) for f in (np.sin, np.cos)])
+dow = pd.get_dumies(total.index.dayofweek, drop_first=True).to_numpy(float)
+X = sm.add_constant(np.column_stack([yrs, yrs ** 2, four, dow]))
+coef = sm.RLM(total.to_numpy(float), X, M=sm.robust.norms.HuberT()).fit().params
+yearly = four @ coef[3:9]
+yearly -= yearly.mean()
+
+stl = STL(total - yearly, period=7, seasonal=101, robust=True).fit()
 decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
-                        "trend": res.trend.values,
-                        "weekly": res.seasonal["seasonal_7"].values,
-                        "yearly": res.seasonal["seasonal_365"].values,
-                        "residual": res.resid.values})
+                        "trend": stl.trend.values,
+                        "weekly": stl.seasonal["seasonal_7"].values,
+                        "yearly": stl.seasonal["seasonal_365"].values,
+                        "residual": stl.resid.values})
 
 # Features
 future = pd.MultiIndex.from_product(
