@@ -82,6 +82,9 @@ with mlflow.start_run(run_name="lgbm_direct_h28"):
         if name == "p50":
             mlflow.lightgbm.log_model(model, artifact_path="model")
 
+    q = ["p10", "p50", "p90"]
+    fut[q] = np.sort(fut[q].to_numpy(), axis=1)
+
 out = pd.concat([test.assign(kind="backtest", p10=np.nan, p90=np.nan),
                  fut.assign(kind="forecast")])[["ds", "complaint_type", "requests", "p50", "p10", "p90", "kind", "lag_364"]]
 
