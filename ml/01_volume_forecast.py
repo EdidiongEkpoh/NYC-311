@@ -19,7 +19,7 @@ mlflow.set_experiment(f"/Users/{me}/nyc311_volume_forecast")
 df = spark.table("workspace.nyc311_analytics.ml_daily_volume").toPandas()
 df["ds"] = pd.to_datetime(df["ds"])
 
-# Drop recent days that have not fully arrived in the souce yet
+# Drop recent days that have not fully arrived in the source yet
 df = df[df.ds <= df.ds.max() - pd.Timedelta(days=1)]
 tot = (df[df.complaint_type == "ALL TYPES"]
        .set_index("ds")["requests"].sort_index())
@@ -29,7 +29,7 @@ df = df[df.ds <= tot.index[-1]]
 last = df["ds"].max()
 
 # --- Decomposition: Trends vs Weekly vs Yearly Cycle
-total = df[df.complaint_type == 'ALL TYPES'].set_index("ds")["requests"].asfreq("D")
+total = tot.asfreq("D")
 
 doy = total.index.dayofyear.values
 yrs = np.arange(len(total)) / 365.25
@@ -40,7 +40,7 @@ X = sm.add_constant(np.column_stack([yrs, yrs ** 2, four, dow]))
 coef = sm.RLM(total.to_numpy(float), X, M=sm.robust.norms.HuberT()).fit().params
 yearly = four @ coef[3:9]
 yearly -= yearly.mean()
-stl = STL(total - yearly, period=7, seasonal=101, robust=True).fit()
+stl = STL(total - yearly, period=7, seasonal=101, trend=365, robust=True).fit()
 decomp = pd.DataFrame({"ds": total.index, "observed": total.values,
                         "trend": stl.trend.values,
                         "weekly": stl.seasonal.values,
