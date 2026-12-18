@@ -10,6 +10,7 @@ import mlflow
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from statsmodels.tsa.seasonal import STL
 
 H = 28
 me = spark.sql("SELECT current_user()").first()[0]
@@ -34,7 +35,7 @@ doy = total.index.dayofyear.values
 yrs = np.arange(len(total)) / 365.25
 four = np.column_stack([f(2 * np.pi * k * doy / 365.25)
                         for k in (1, 2, 3) for f in (np.sin, np.cos)])
-dow = pd.get_dumies(total.index.dayofweek, drop_first=True).to_numpy(float)
+dow = pd.get_dummies(total.index.dayofweek, drop_first=True).to_numpy(float)
 X = sm.add_constant(np.column_stack([yrs, yrs ** 2, four, dow]))
 coef = sm.RLM(total.to_numpy(float), X, M=sm.robust.norms.HuberT()).fit().params
 yearly = four @ coef[3:9]
