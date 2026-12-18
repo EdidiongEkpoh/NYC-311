@@ -74,8 +74,6 @@ with mlflow.start_run(run_name="lgbm_direct_h28"):
     print(scores)
 
     fut = full[full.ds > last].copy()
-    q = ["p10", "p50", "p90"]
-    fut[q] = np.sort(fut[q].to_numpy(), axis=1)
     for name, alpha in [("p50" , None), ("p10", 0.1), ("p90", 0.9)]:
         model = fit(hist, alpha)
         fut[name] = np.clip(model.predict(fut[FEATS]), 0, None)
