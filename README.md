@@ -31,7 +31,7 @@ that illustrates the past, current, and predicted issues that have arisen and wi
 
 ```mermaid
 flowchart LR
-    A[NYC Open Data<br>Socrata API] -->|ingest.py| B[Landing Volume<br>JSON files]
+    A[NYC Open Data<br>Socrata API] -->|extract.py| B[Landing Volume<br>JSON files]
     B -->|Auto Loader| C[Bronze<br>raw history]
     C -->|AUTO CDC upsert| D[Silver<br>one row per request]
     D -->|dbt| E[Gold marts<br>+ ML features]
@@ -63,8 +63,7 @@ close before they've been created, a past [documented](https://council.nyc.gov/d
 ## Machine Learning
 
 **Request Volume Forecast**: A LightGBM model that predicts daily requests 28 days ahead. It factors in all boroughs in NYC and the 15 most common complaint types, and 
-includes a 10th to 90th percentile band. Before forecasting, an MSTL decomposition splits each day's count into a long-run trend, weekly pattern, yearly pattern, and
-the leftover noise. The backtest in the dashboard (as of December 16th, 2026) shows an error of 12.7%, compared to a 15% error at the same time last year.
+includes a 10th to 90th percentile band. A separate decomposition splits each day's citywide count into a long-run trend, a weekly pattern, a smooth yearly pattern and leftover noise to prevent one-off events like storms from distorting seasons. The backtest in the dashboard (as of December 16th, 2026) shows an error of 7.8%, compared to a 11.1% error at the same time last year.
 
 **Response Time Model**: An XGBoost accelerated failure time model that predicts how long a request should take to close, given the type
 of complaint, agency it's filed with, location, and timing. Its SHAP values give each borough's response time multiplier with an equal
