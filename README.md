@@ -86,14 +86,54 @@ The NYC 311 dashboard has four tabs, each focused on one area pertaining to serv
 
 ## Results
 
-**Findings** *(from the live data)*
-Here are some findings from the dashboard:
-- Mornings during weekdays are by far the most active, with Mondays and Tuesdays standing out as the busiest in the group. From 9-11 AM on Mondays, there have
-been about 105k-108k total requests submitted dating back to 2024; the peak is 108,476 requests at 10 AM on Mondays, and 107,360 for Tuesdays. The rest of the weekdays
-hover closer to 96k-100k during the same timeframe.
-- Manhattan is by far the slowest borough in responding to requests after adjusting for complaint mix, responding 9.8% slower than average.
-- According to my model, nearly 73% of requests are not fulfilled in time. All boroughs hover around this average, with the Bronx having an 80.1% overdue rate
-and Staten Island having about 76%.
+*Data as of [12/18/2026]. Response times are measured from when a request's created to when it is closed.*
+
+### Macro
+- **311 is more active than last year** November 2026 featured 332,615 requests. 9.1% more than November 2025, and the model expects
+278,314 over the next 28 days. 7.8% above the same period last year.
+- **Almost all requests get closed eventually**: 97% of requests are closed. The issue is the speed: 77,475 open requests are already past their expected close time.
+- **The biggest year-over-year shifts are in a few common types.** Residential noise fell 28.4% (43,928 to 31,456), while illegal parking rose 21% (47,373 to 57,299).
+Housing complaints are also rising: unsanitary conditions +32.7%, plumbing 30.7% and water leaks +63.5%.
+
+### Does response time differ by borough or district for the same complaints?
+
+| Borough | Same complaint mix (SQL index) | Everything else equal (survival model) |
+|---|---|---|
+| Bronx | 17.3% slower | 3.8% slower |
+| Queens | 7.6% slower | 2.1% slower |
+| Brooklyn | 3.1% slower | 3.4% slower |
+| Staten Island | 0.5% faster | 4.9% faster |
+| Manhattan | 2.7% faster | 9.8% faster |
+
+The Bronx's slower closures come mostly from the type of complaints it files and the agencies that handle them,
+so the dashboard shows no strong sign of unequal service by borough. It still can't rule that out, however; remember: it measures
+when tickets close, not how well problems are fixed.
+
+### Which patterns in request volume are cyclical, and which are year-over-year trends?
+- **Demand is rising graually underneath the cycles.** The one-year trend grew from [8,835] requests a day in early 2024 to nearly 11,000 by December 2026, roughly [24%] over three years.
+- **The year has a spring dip and two busier seasons.** Volume bottoms out in March and April (about [500] a day below normal) and is highest in June (about [+450]) and again in October and November, as warm-weather complaints like noise give way to heating season.
+- **Weekdays, and weekday mornings in particular, carry the load.** Mondays ([+588] a day) and Tuesdays ([+470]) are the busiest days, and Saturdays and Sundays the quietest. The busiest single hour is 10 AM on Mondays (108,769 requests since 2024), with Tuesday mornings close behind and other weekdays at about 96,000 to 100,000 in the same 9 to 11 AM window.
+- **The biggest surprises were two winter storms:**
+  - **February 2026 blizzard:** on Feb 24, the first full day after the storm, 22,805 requests arrived against about 10,800 expected, 11,979 extra and more than double a normal day.
+  - **Late-January snowstorm and deep freeze:** Jan 27 to Feb 1, 2026 ran up to 8,267 above expected (19,226 on Jan 27), driven largely by no-heat complaints.
+- **The forecast beats a simple baseline.** Over the last 28 days, its error (WAPE) was 7.8%, against 11.1% for "the same day last year". It also anticipates the late-December holiday dip.
+
+The weekly and daily rhythms are stable enough to plan staffing around, and the yearly pattern is a reasonable guide but rests on only three years. The upward trend may mean more problems, or simply more people using 311 to report them, and storms show that the busiest days can't be predicted from the calendar alone.
+
+### Which open requests are running late?
+- **About two-thirds of recent open requests are past their predicted close time:** 77,475 of 112,393 requests opened in the last 90 days (68.9%), on average 596 hours (about 25 days) late.
+- **Housing dominates the backlog.** HPD, the housing agency, holds 50,731 overdue requests, about 65% of the total. Parks (DPR, 8,010) and Health (DOHMH, 4,945) follow, while the NYPD has only 480.
+- **Heat and hot water is the clearest case:** all 13,918 open heat complaints are overdue, by 541 hours on average. Unsanitary conditions follow (9,703 of 13,003 overdue), and damaged-tree requests run late the longest, at about 1,190 hours (50 days).
+- **Tardiness builds with age.** Most overdue requests have been open for more than four weeks, and the Bronx has the highest overdue rate of the five boroughs.
+
+The predicted close time is a median, so about half of all requests pass it by design, and requests that stay open are mostly the slow ones. The overdue figures are best used to compare agencies, complaint types, and boroughs, and they point clearly at housing complaints as where delays pile up.
+
+## Limitations
+- **Closed isn't fixed.** Response time measures when an agency closed a ticket, not whether the problem was solved; fast closures can mean the condition was gone on arrival.
+- **311 measures just reporting.** Neighborhoods differ in how often residents call, so volume comparisons say as much about reporting habits as about problems.
+- **Association, not cause.** The models show which factors go with slower closures and higher volume, not necessarily why.
+- **Three years of history.** The yearly pattern and the trend rest on 2024 to 2026, so a single unusual season can still move them.
+- **Source quirks.** Some records close before they were created, a [documented](https://council.nyc.gov/data/311-agency/) issue; tests flag them. Complaint categories are sometimes renamed, which can make a type appear to jump from nothing.
 
 ## Run it yourself
 
