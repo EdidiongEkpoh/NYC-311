@@ -44,7 +44,7 @@ flowchart LR
 newer than the latest one already stored. History is loaded with a resumable month-by-month backfill.
 - **Storage** - Files land in a Unity Catalog Volume. A Lakeflow declarative pipeline reads them into a **bronze** table (stores every version of every record) and
 a **silver** table that keeps exactly one current row per request.
-- **Orchestration** - One GitHub Actions workflow extracts all new and updated requests, updates the bronze and silver tables, then builds and tests the mdbt layers, with the
+- **Orchestration** - One GitHub Actions workflow extracts all new and updated requests, updates the bronze and silver tables, then builds and tests the dbt layers, with the
 marts being the tables that are reserved for BI use.
 
 ## Data Modeling
@@ -109,9 +109,9 @@ so the dashboard shows no strong sign of unequal service by borough. It still ca
 when tickets close, not how well problems are fixed.
 
 ### Which patterns in request volume are cyclical, and which are year-over-year trends?
-- **Demand is rising graually underneath the cycles.** The one-year trend grew from [8,835] requests a day in early 2024 to nearly 11,000 by December 2026, roughly [24%] over three years.
-- **The year has a spring dip and two busier seasons.** Volume bottoms out in March and April (about [500] a day below normal) and is highest in June (about [+450]) and again in October and November, as warm-weather complaints like noise give way to heating season.
-- **Weekdays, and weekday mornings in particular, carry the load.** Mondays ([+588] a day) and Tuesdays ([+470]) are the busiest days, and Saturdays and Sundays the quietest. The busiest single hour is 10 AM on Mondays (108,769 requests since 2024), with Tuesday mornings close behind and other weekdays at about 96,000 to 100,000 in the same 9 to 11 AM window.
+- **Demand is rising gradually underneath the cycles.** The one-year trend grew from 8,835 requests a day in early 2024 to nearly 11,000 by December 2026, roughly 24% over three years.
+- **The year has a spring dip and two busier seasons.** Volume bottoms out in March and April (about 500 a day below normal) and is highest in June (about +450) and again in October and November, as warm-weather complaints like noise give way to heating season.
+- **Weekdays, and weekday mornings in particular, carry the load.** Mondays (588 a day) and Tuesdays (+470) are the busiest days, and Saturdays and Sundays the quietest. The busiest single hour is 10 AM on Mondays (108,769 requests since 2024), with Tuesday mornings close behind and other weekdays at about 96,000 to 100,000 in the same 9 to 11 AM window.
 - **The biggest surprises were two winter storms:**
   - **February 2026 blizzard:** on Feb 24, the first full day after the storm, 22,805 requests arrived against about 10,800 expected, 11,979 extra and more than double a normal day.
   - **Late-January snowstorm and deep freeze:** Jan 27 to Feb 1, 2026 ran up to 8,267 above expected (19,226 on Jan 27), driven largely by no-heat complaints.
